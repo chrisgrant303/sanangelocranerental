@@ -41,6 +41,41 @@
    "parentOrganization": {
     "@type": "Organization",
     "name": "CCE Partners LLC"
+   },
+   "areaServed": [
+    {
+     "@type": "Place",
+     "name": "San Angelo, TX"
+    },
+    {
+     "@type": "Place",
+     "name": "Tom Green County, TX"
+    },
+    {
+     "@type": "Place",
+     "name": "Concho Valley, TX"
+    },
+    {
+     "@type": "Place",
+     "name": "Ballinger, TX"
+    },
+    {
+     "@type": "Place",
+     "name": "Big Lake, TX"
+    },
+    {
+     "@type": "Place",
+     "name": "Sonora, TX"
+    },
+    {
+     "@type": "Place",
+     "name": "Eden, TX"
+    }
+   ],
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "email": "contact@sanangelocranerental.com"
    }
   },
   {
@@ -49,6 +84,18 @@
    "name": "San Angelo Crane Rental",
    "url": "https://sanangelocranerental.com/",
    "publisher": {
+    "@id": "https://sanangelocranerental.com/#organization"
+   }
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://sanangelocranerental.com/",
+   "url": "https://sanangelocranerental.com/",
+   "name": "Commercial Crane Rental in San Angelo, TX: Quote Request | San Angelo Crane Rental",
+   "isPartOf": {
+    "@id": "https://sanangelocranerental.com/#website"
+   },
+   "about": {
     "@id": "https://sanangelocranerental.com/#organization"
    }
   },
@@ -130,8 +177,8 @@
 <main id="main" class="wrap">
  <div class="home-top">
   <div class="hero-intro">
-   <h1>Request a commercial crane rental quote in San Angelo, TX</h1>
-   <p class="lead">Send load weight, height, working radius, setup spot, and dates for Concho Valley lifts.</p>
+   <h1>Commercial crane rental quote requests in San Angelo, TX</h1>
+   <p class="lead">Send load weight, height, working radius, setup spot, and dates for Concho Valley lifts, so a crane company can plan the lift. This is an independent referral site run by CCE Partners LLC, not a crane company. No crane company is signed up yet, and we share your details with a crane company only if you agree.</p>
   </div>
 
   <section id="quote" class="form-panel" aria-labelledby="quote-h">
@@ -145,6 +192,7 @@
     <input type="hidden" name="_next" value="https://sanangelocranerental.com/thanks.html">
     <input type="hidden" name="_url" value="https://sanangelocranerental.com/#quote">
     <input type="hidden" name="form" value="Quote request">
+    <input type="hidden" id="q-job-guide" name="job_guide" value="">
     <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
 
     <div><label for="q-name">Your name <span class="req">*</span></label><input id="q-name" type="text" name="name" autocomplete="name" required></div>
@@ -153,6 +201,7 @@
     <div><label for="q-contact">Best way to reach you</label>
      <select id="q-contact" name="best_contact"><option value="Email" selected>Email</option><option value="Phone">Phone</option><option value="Text message">Text message</option></select></div>
 
+    <p class="full job-context" id="job-context" role="status" hidden></p>
     <div class="full"><label for="q-job">What needs to be lifted? <span class="req">*</span><span class="hint">Type of load and approximate weight, if known (include packaging or the skid).</span></label><textarea id="q-job" name="load_details" rows="2" placeholder="For example, 5-ton rooftop HVAC unit (about 1,400 lbs) or 8,000 lb transformer" required></textarea></div>
 
     <div class="full"><label for="q-location">Job address or nearest cross streets <span class="req">*</span></label><input id="q-location" type="text" name="job_location" placeholder="San Angelo address, town, or nearest cross streets" required></div>
@@ -179,6 +228,7 @@
     </details>
 
     <div class="full"><label class="check"><input type="checkbox" name="consent_contact" value="Yes" required><span>I agree that San Angelo Crane Rental may contact me about this request. You will ask me before sharing my details with a crane company, and share them only if I agree.</span></label></div>
+    <p class="full reply-sla">CCE Partners LLC reads every request and replies within 1 business day.</p>
     <div class="full"><button class="btn" type="submit">Send quote request</button></div>
     <p class="form-privacy-note">Delivered to our inbox through FormSubmit (which may show a spam check). See our <a href="privacy.html">Privacy policy</a>.</p>
    </form>
@@ -295,5 +345,38 @@
   <p><a href="/">Home</a><span class="footer-sep" aria-hidden="true">&middot;</span><a href="/#quote">Request a quote</a><span class="footer-sep" aria-hidden="true">&middot;</span><a href="for-crane-companies.html">For crane companies</a><span class="footer-sep" aria-hidden="true">&middot;</span><a href="privacy.html">Privacy</a></p>
  </div>
 </footer>
+<script>
+(function () {
+  var JOBS = {
+    "hvac-rooftop-lift": "HVAC rooftop crane lift",
+    "boom-truck": "Boom truck lift",
+    "heavy-machinery-rigging": "Heavy machinery rigging lift",
+    "concho-valley-west-texas": "Crane service in the Concho Valley and West Texas"
+  };
+  function jobFrom(str) {
+    var m = /[?&]job=([^&#]*)/.exec(str || "");
+    if (!m) { return ""; }
+    try { return decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) { return m[1]; }
+  }
+  function apply() {
+    var slug = jobFrom(window.location.search) || jobFrom(window.location.hash);
+    if (!Object.prototype.hasOwnProperty.call(JOBS, slug)) { return; }
+    var field = document.getElementById("q-job-guide");
+    if (field) { field.value = JOBS[slug]; }
+    var note = document.getElementById("job-context");
+    if (note) {
+      note.textContent = "Job type from the guide you were reading: " + JOBS[slug] + ". It is included with your request. Add your own details below.";
+      note.hidden = false;
+    }
+    var hash = window.location.hash || "";
+    if (hash === "#quote" || hash.indexOf("#quote?") === 0) {
+      var target = document.getElementById("quote");
+      if (target && target.scrollIntoView) { target.scrollIntoView(); }
+    }
+  }
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", apply); } else { apply(); }
+  window.addEventListener("hashchange", apply);
+})();
+</script>
 </body>
 </html>
